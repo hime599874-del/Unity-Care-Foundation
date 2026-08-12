@@ -92,7 +92,8 @@ try {
   firestore = initializeFirestore(app, {
     localCache: persistentLocalCache({
       tabManager: persistentMultipleTabManager()
-    })
+    }),
+    experimentalForceLongPolling: true
   }, actualDbId);
 } catch (e: any) {
   if (e.message && e.message.includes('already been called')) {
@@ -620,8 +621,6 @@ class FirebaseDB {
   }
 
   async registerUser(userData: any) {
-    const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
-    await delay(3500); // Artificial delay for registration
     const phoneId = userData.phone.replace(/\D/g, '');
     const cleanData = sanitizeForUpload({ 
       ...userData, 
@@ -647,8 +646,6 @@ class FirebaseDB {
   }
 
   async submitTransaction(txData: any) {
-    const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
-    await delay(40000); // Artificial delay for 40 seconds as requested
     const cleanTx = sanitizeForUpload({ ...txData, status: TransactionStatus.PENDING, timestamp: Date.now() });
     const docRef = await addDoc(collection(firestore, "transactions"), cleanTx);
     
@@ -659,8 +656,6 @@ class FirebaseDB {
   }
 
   async submitSuggestion(userId: string, userName: string, message: string) {
-    const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
-    await delay(3000); // Artificial delay
     const cleanData = sanitizeForUpload({ userId, userName, message, timestamp: Date.now() });
     const docRef = await addDoc(collection(firestore, "suggestions"), cleanData);
     
@@ -670,8 +665,6 @@ class FirebaseDB {
   }
 
   async submitComplaint(userId: string, userName: string, message: string) {
-    const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
-    await delay(3000); // Artificial delay
     const cleanData = sanitizeForUpload({ userId, userName, message, timestamp: Date.now() });
     const docRef = await addDoc(collection(firestore, "complaints"), cleanData);
     
@@ -681,8 +674,6 @@ class FirebaseDB {
   }
 
   async addManualTransaction(userId: string, userName: string, amount: number, method: string = 'Manual', customDate?: string, fundType: FundType = 'General') {
-    const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
-    await delay(2000); // Artificial delay
     const txData = { userId, userName, amount, method, status: TransactionStatus.APPROVED, transactionId: `ADM-${Date.now().toString().slice(-6)}`, date: customDate || new Date().toISOString().split('T')[0], timestamp: customDate ? new Date(customDate).getTime() : Date.now(), fundType };
     
     let newTxId = "";
@@ -704,8 +695,6 @@ class FirebaseDB {
   }
 
   async approveTransaction(txId: string) {
-    const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
-    await delay(60000); // Artificial delay for 1 minute as requested
     const txDocRef = doc(firestore, "transactions", txId);
     let userPhone = "";
     let userName = "";
@@ -861,8 +850,6 @@ class FirebaseDB {
   }
 
   async rejectTransaction(txId: string) {
-    const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
-    await delay(3000); // Artificial delay for rejection
     const txDoc = await getDoc(doc(firestore, "transactions", txId));
     if (txDoc.exists()) {
       const txData = txDoc.data() as Transaction;
@@ -1041,9 +1028,6 @@ class FirebaseDB {
     this.notify();
   }
   async updateUser(id: string, updates: any) {
-    const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
-    await delay(60000); // Artificial delay for 1 minute as requested
-    
     if (updates.status === UserStatus.APPROVED) {
       try {
         const userRef = doc(firestore, "users", id);
@@ -1093,8 +1077,6 @@ class FirebaseDB {
   }
   async sendNotification(userId: string, message: string) { await addDoc(collection(firestore, "notifications"), sanitizeForUpload({ userId, message, timestamp: Date.now(), isRead: false })); }
   async updateAssistanceStatus(reqId: string, status: AssistanceStatus, adminNote?: string) {
-    const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
-    await delay(60000); // Artificial delay for 1 minute as requested
     const reqRef = doc(firestore, "assistance_requests", reqId);
     let updatedData: any = {};
     await runTransaction(firestore, async (transaction) => {

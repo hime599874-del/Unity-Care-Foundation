@@ -21,9 +21,6 @@ const AdminAuth: React.FC = () => {
       setIsSubmitting(true);
       setError('');
       
-      // Artificial delay of 1 minute (60,000ms) as requested
-      await new Promise(resolve => setTimeout(resolve, 60000));
-      
       const adminUser: User = {
         id: 'admin',
         name: 'Admin',
