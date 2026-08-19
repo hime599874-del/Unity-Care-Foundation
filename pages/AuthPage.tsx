@@ -143,7 +143,7 @@ const AuthPage: React.FC = () => {
         return;
       }
 
-      // localStorage.setItem('current_user_id', user.id); // Persistent login disabled
+      localStorage.setItem('current_user_id', user.id);
       setCurrentUser(user);
       navigate('/dashboard');
     } catch (err) {
@@ -299,16 +299,6 @@ const AuthPage: React.FC = () => {
                 {isSubmitting ? t('login_title') : t('login_title')}
               </button>
               
-              <div className="text-center mt-2">
-                <p className={`text-[9px] font-bold uppercase tracking-widest flex items-center justify-center gap-1.5 ${!db.getIsOnline() ? 'text-rose-500 animate-pulse' : 'text-slate-400'}`}>
-                  {!db.getIsOnline() ? (
-                    <><CircleAlert className="w-3 h-3" /> ইন্টারনেট কানেকশন নেই!</>
-                  ) : (
-                    db.isDbReady() ? `ডাটাবেজ সংযুক্ত: ${db.getUsers().length} জন সদস্য লোড হয়েছে` : 'ডাটাবেজ কানেক্ট হচ্ছে...'
-                  )}
-                </p>
-              </div>
-
               <button type="button" onClick={() => { setIsLogin(false); setStep(1); }} className="w-full text-slate-500 font-bold text-[10px] uppercase tracking-widest mt-4">{t('dont_have_account')} {t('register')}</button>
             </form>
           ) : (

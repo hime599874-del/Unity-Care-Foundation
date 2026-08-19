@@ -31,6 +31,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const setCurrentUserPersisted = (user: User | null) => {
     setCurrentUser(user);
+    if (typeof localStorage !== 'undefined') {
+      if (user) {
+        localStorage.setItem('current_user_id', user.id);
+      } else {
+        localStorage.removeItem('current_user_id');
+      }
+    }
   };
 
   const setAdminUserPersisted = (user: User | null) => {
@@ -51,7 +58,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setMaintenanceMode(db.getContactConfig()?.maintenanceMode || false);
         
         setLoadingStep('Verifying session...');
-        // Persistent login disabled: session will not be restored from localStorage
+        if (typeof localStorage !== 'undefined') {
+          const savedUserId = localStorage.getItem('current_user_id');
+          if (savedUserId) {
+            const user = await db.getUserAsync(savedUserId);
+            if (user && user.status === UserStatus.APPROVED) {
+              setCurrentUser(user);
+            }
+          }
+        }
         setLoadingStep('Finalizing setup...');
       } catch (error) {
         console.error("Auth initialization error:", error);
