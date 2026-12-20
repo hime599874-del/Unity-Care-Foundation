@@ -56,7 +56,14 @@ const AdminAuth: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F1F5F9] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#F1F5F9] flex flex-col items-center justify-center p-4 gap-4">
+      <div className="w-full max-w-xs bg-red-50 border border-red-200 rounded-2xl p-3.5 shadow-sm flex items-start gap-2.5 text-left">
+        <ShieldAlert className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+        <p className="text-red-700 text-xs font-semibold leading-relaxed">
+          Notice: Your database subscription has expired. Please renew it before January 1, 2027 to avoid service interruption or system shutdown
+        </p>
+      </div>
+
       <div className="w-full max-w-xs bg-white p-8 rounded-3xl shadow-2xl shadow-slate-200 border border-slate-100 text-center">
         <div className="bg-teal-600 p-4 rounded-3xl w-fit mx-auto mb-6 shadow-lg shadow-teal-100">
           <Lock className="w-8 h-8 text-white" />
